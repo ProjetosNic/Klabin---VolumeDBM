@@ -1,0 +1,48 @@
+specVersion: "4.0"
+metadata:
+  name: zpp_ind_florestal.volume_dbm
+type: application
+server:
+  customMiddleware:
+    - name: fiori-tools-proxy
+      afterMiddleware: compression
+      configuration:
+        ignoreCertErrors: false
+        backend:
+          - path: /sap
+            url: S4D
+            client: "100"
+            destination: 10.162.2.112
+          - url: https://vhklbs4dci.sap.klabin.net:44300/
+            client: '100'
+            authenticationType: basic
+            path: /sap/opu/odata/sap/ZC_VOL_DBM_QUERY_CDS/
+        ui5:
+          path:
+            - /resources
+            - /test-resources
+          url: https://ui5.sap.com
+          version: 1.120.35
+    - name: fiori-tools-appreload
+      afterMiddleware: compression
+      configuration:
+        port: 35729
+        path: webapp
+        delay: 300
+    - name: fiori-tools-preview
+      afterMiddleware: fiori-tools-appreload
+      configuration:
+        component: zpp_ind_florestal.volume_dbm
+        ui5Theme: sap_horizon
+    - name: sap-fe-mockserver
+      beforeMiddleware: csp
+      configuration:
+        mountPath: /
+        services:
+          - urlPath: /sap/opu/odata/sap/ZC_VOL_DBM_QUERY_CDS
+            metadataPath: ./webapp/localService/mainService/metadata.xml
+            mockdataPath: ./webapp/localService/mainService/data
+            generateMockData: true
+        annotations:
+          - localPath: ./webapp/localService/mainService/ZC_VOL_DBM_QUERY_CDS_VAN.xml
+            urlPath: /sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Annotations(TechnicalName='ZC_VOL_DBM_QUERY_CDS_VAN',Version='0001')/$value/

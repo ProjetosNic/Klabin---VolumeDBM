@@ -1,0 +1,132 @@
+{
+  "_version": "1.12.0",
+  "sap.app": {
+    "id": "zpp_ind_florestal.volume_dbm",
+    "type": "application",
+    "i18n": {
+      "bundleUrl": "i18n/i18n.properties",
+      "supportedLocales": [
+        ""
+      ],
+      "fallbackLocale": ""
+    },
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "resources": "resources.json",
+    "sourceTemplate": {
+      "id": "@sap/ux-app-migrator:freestyle",
+      "version": "1.20.1",
+      "toolsId": "a52f4e70-2560-4f00-be59-52e4203854f1"
+    },
+    "dataSources": {
+      "ZC_VOL_DBM_QUERY_CDS_VAN": {
+        "uri": "/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/Annotations(TechnicalName='ZC_VOL_DBM_QUERY_CDS_VAN',Version='0001')/$value/",
+        "type": "ODataAnnotation",
+        "settings": {
+          "localUri": "localService/mainService/ZC_VOL_DBM_QUERY_CDS_VAN.xml"
+        }
+      },
+      "mainService": {
+        "uri": "/sap/opu/odata/sap/ZC_VOL_DBM_QUERY_CDS/",
+        "type": "OData",
+        "settings": {
+          "annotations": [
+            "ZC_VOL_DBM_QUERY_CDS_VAN"
+          ],
+          "localUri": "localService/mainService/metadata.xml",
+          "odataVersion": "2.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "",
+      "favIcon": "",
+      "phone": "",
+      "phone@2": "",
+      "tablet": "",
+      "tablet@2": ""
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": false,
+    "rootView": {
+      "viewName": "zpp_ind_florestal.volume_dbm.view.App",
+      "type": "XML",
+      "async": true,
+      "id": "app"
+    },
+    "dependencies": {
+      "minUI5Version": "1.60.0",
+      "libs": {
+        "sap.ui.core": {},
+        "sap.m": {},
+        "sap.ui.layout": {},
+
+        "sap.viz":{}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "zpp_ind_florestal.volume_dbm.i18n.i18n",
+          "supportedLocales": [
+            ""
+          ],
+          "fallbackLocale": ""
+        }
+      },
+      "": {
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "settings": {
+          "serviceUrl": "/sap/opu/odata/sap/ZC_VOL_DBM_QUERY_CDS/"
+        }
+      }
+    },
+    "routing": {
+      "config": {
+        "routerClass": "",
+        "viewType": "XML",
+        "viewPath": "zpp_ind_florestal.volume_dbm.view",
+        "targetAggregation": "pages",
+        "clearTarget": false,
+        "async": true
+      },
+      "routes": [
+        {
+          "pattern": "",
+          "name": "detail",
+          "target": "detail"
+        },
+        {
+          "pattern": "chart/{chartIndex}",
+          "name": "detailWithParams",
+          "target": "detail"
+        }
+      ],
+      "targets": {
+        "detail": {
+          "viewId": "detail",
+          "viewName": "Detail",
+          "controlId": "app",
+          "controlAggregation": "pages"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="1.0" xmlns:edmx="http://schemas.microsoft.com/ado/2007/06/edmx" xmlns:m="http://schemas.microsoft.com/ado/2007/08/dataservices/metadata" xmlns:sap="http://www.sap.com/Protocols/SAPData">
+    <edmx:Reference Uri="./sap/opu/odata/iwfnd/catalogservice;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_AGGREGATION',Version='0001',SAP__Origin='LOCAL')/$value" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:Include Namespace="Org.OData.Aggregation.V1" Alias="Aggregation"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="./sap/opu/odata/iwfnd/catalogservice;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_ANALYTICS',Version='0001',SAP__Origin='LOCAL')/$value" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:Include Namespace="com.sap.vocabularies.Analytics.v1" Alias="Analytics"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="./sap/opu/odata/iwfnd/catalogservice;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_CAPABILITIES',Version='0001',SAP__Origin='LOCAL')/$value" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:Include Namespace="Org.OData.Capabilities.V1" Alias="Capabilities"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="./sap/opu/odata/iwfnd/catalogservice;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_CODELIST',Version='0001',SAP__Origin='LOCAL')/$value" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:Include Namespace="com.sap.vocabularies.CodeList.v1" Alias="SAP__CodeList"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="./sap/opu/odata/iwfnd/catalogservice;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_COMMON',Version='0001',SAP__Origin='LOCAL')/$value" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:Include Namespace="com.sap.vocabularies.Common.v1" Alias="Common"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="./sap/opu/odata/iwfnd/catalogservice;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_COMMUNICATION',Version='0001',SAP__Origin='LOCAL')/$value" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:Include Namespace="com.sap.vocabularies.Communication.v1" Alias="Communication"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="./sap/opu/odata/iwfnd/catalogservice;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_MEASURES',Version='0001',SAP__Origin='LOCAL')/$value" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:Include Namespace="Org.OData.Measures.V1" Alias="Measures"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="./sap/opu/odata/iwfnd/catalogservice;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_PERSONALDATA',Version='0001',SAP__Origin='LOCAL')/$value" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:Include Namespace="com.sap.vocabularies.PersonalData.v1" Alias="PersonalData"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="./sap/opu/odata/iwfnd/catalogservice;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_UI',Version='0001',SAP__Origin='LOCAL')/$value" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:Include Namespace="com.sap.vocabularies.UI.v1" Alias="UI"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="./sap/opu/odata/iwfnd/catalogservice;v=2/Vocabularies(TechnicalName='%2FIWBEP%2FVOC_VALIDATION',Version='0001',SAP__Origin='LOCAL')/$value" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+        <edmx:Include Namespace="Org.OData.Validation.V1" Alias="Validation"/>
+    </edmx:Reference>
+    <edmx:DataServices m:DataServiceVersion="2.0">
+        <Schema Namespace="ZC_VOL_DBM_QUERY_CDS" xml:lang="pt" sap:schema-version="1" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+            <EntityType Name="ZC_VOL_DBM_QUERYType" sap:semantics="aggregate" sap:label="Consumption view report 1" sap:content-version="1">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.String" Nullable="false" sap:sortable="false" sap:filterable="false"/>
+                <Property Name="Patios" Type="Edm.String" MaxLength="4" sap:aggregation-role="dimension" sap:display-format="UpperCase" sap:label="Local de recepção" sap:quickinfo="FL - Local de recepção"/>
+                <Property Name="Data" Type="Edm.DateTime" Precision="0" sap:aggregation-role="dimension" sap:display-format="Date" sap:label="Dt.Peso Saida"/>
+                <Property Name="Hora" Type="Edm.String" MaxLength="2" sap:aggregation-role="dimension" sap:display-format="NonNegative"/>
+                <Property Name="LinhaProducao" Type="Edm.String" MaxLength="4" sap:aggregation-role="dimension" sap:display-format="UpperCase" sap:label="Nº do depósito" sap:quickinfo="Nº do depósito/complexo de depósito"/>
+                <Property Name="Turnos" Type="Edm.String" MaxLength="7" sap:aggregation-role="dimension"/>
+                <Property Name="TipoConsumo" Type="Edm.String" MaxLength="20" sap:aggregation-role="dimension"/>
+                <Property Name="FiltroPuma" Type="Edm.String" MaxLength="10" sap:aggregation-role="dimension"/>
+                <Property Name="Material" Type="Edm.String" MaxLength="40" sap:aggregation-role="dimension" sap:display-format="UpperCase" sap:label="Material" sap:quickinfo="Nº do material"/>
+                <Property Name="Genero" Type="Edm.String" MaxLength="20" sap:aggregation-role="dimension" sap:filter-restriction="single-value" sap:required-in-filter="false"/>
+                <Property Name="VolumeTotal" Type="Edm.Decimal" Precision="13" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="VolumeTotalAgregado" Type="Edm.Decimal" Precision="13" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="DensidadeFlt" Type="Edm.Decimal" Precision="6" Scale="3" sap:aggregation-role="measure" sap:label="Densidade" sap:quickinfo="FL - Densidade" sap:filterable="false"/>
+                <Property Name="DensidadeMmt" Type="Edm.Decimal" Precision="6" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="DensidadeSomadaPinus" Type="Edm.Decimal" Precision="15" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="DensidadeSomadaEuca" Type="Edm.Decimal" Precision="15" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="DensidadePonderada" Type="Edm.Decimal" Precision="15" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="Lic" Type="Edm.Decimal" Precision="13" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="Lsc" Type="Edm.Decimal" Precision="13" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="Meta" Type="Edm.Decimal" Precision="13" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="DensidadeAcumuladaPinus" Type="Edm.Decimal" Precision="13" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="DensidadeAcumuladaEucalipto" Type="Edm.Decimal" Precision="13" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="DensidadePonderadaEucalipto" Type="Edm.Decimal" Precision="13" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+                <Property Name="DensidadePonderadaPinus" Type="Edm.Decimal" Precision="13" Scale="3" sap:aggregation-role="measure" sap:filterable="false"/>
+            </EntityType>
+            <EntityContainer Name="ZC_VOL_DBM_QUERY_CDS_Entities" m:IsDefaultEntityContainer="true" sap:message-scope-supported="true" sap:supported-formats="atom json xlsx">
+                <EntitySet Name="ZC_VOL_DBM_QUERY" EntityType="ZC_VOL_DBM_QUERY_CDS.ZC_VOL_DBM_QUERYType" sap:creatable="false" sap:updatable="false" sap:deletable="false" sap:content-version="1"/>
+            </EntityContainer>
+            <Annotation Term="Core.SchemaVersion" String="1.0.0" xmlns="http://docs.oasis-open.org/odata/ns/edm"/>
+            <Annotations Target="ZC_VOL_DBM_QUERY_CDS.ZC_VOL_DBM_QUERY_CDS_Entities" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+                <Annotation Term="Common.ApplyMultiUnitBehaviorForSortingAndFiltering" Bool="true"/>
+            </Annotations>
+            <Annotations Target="ZC_VOL_DBM_QUERY_CDS.ZC_VOL_DBM_QUERY_CDS_Entities/ZC_VOL_DBM_QUERY" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+                <Annotation Term="Capabilities.FilterRestrictions">
+                    <Record>
+                        <PropertyValue Property="NonFilterableProperties">
+                            <Collection>
+                                <PropertyPath>ID</PropertyPath>
+                                <PropertyPath>VolumeTotal</PropertyPath>
+                                <PropertyPath>VolumeTotalAgregado</PropertyPath>
+                                <PropertyPath>DensidadeFlt</PropertyPath>
+                                <PropertyPath>DensidadeMmt</PropertyPath>
+                                <PropertyPath>DensidadeSomadaPinus</PropertyPath>
+                                <PropertyPath>DensidadeSomadaEuca</PropertyPath>
+                                <PropertyPath>DensidadePonderada</PropertyPath>
+                                <PropertyPath>Lic</PropertyPath>
+                                <PropertyPath>Lsc</PropertyPath>
+                                <PropertyPath>Meta</PropertyPath>
+                                <PropertyPath>DensidadeAcumuladaPinus</PropertyPath>
+                                <PropertyPath>DensidadeAcumuladaEucalipto</PropertyPath>
+                                <PropertyPath>DensidadePonderadaEucalipto</PropertyPath>
+                                <PropertyPath>DensidadePonderadaPinus</PropertyPath>
+                            </Collection>
+                        </PropertyValue>
+                        <PropertyValue Property="FilterExpressionRestrictions">
+                            <Collection>
+                                <Record>
+                                    <PropertyValue Property="Property" PropertyPath="Genero"/>
+                                    <PropertyValue Property="AllowedExpressions" String="SingleValue"/>
+                                </Record>
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+                <Annotation Term="Capabilities.SortRestrictions">
+                    <Record>
+                        <PropertyValue Property="NonSortableProperties">
+                            <Collection>
+                                <PropertyPath>ID</PropertyPath>
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+            </Annotations>
+            <atom:link rel="self" href="https://vhklbs4dci.sap.klabin.net:44300/sap/opu/odata/sap/ZC_VOL_DBM_QUERY_CDS/$metadata" xmlns:atom="http://www.w3.org/2005/Atom"/>
+            <atom:link rel="latest-version" href="https://vhklbs4dci.sap.klabin.net:44300/sap/opu/odata/sap/ZC_VOL_DBM_QUERY_CDS/$metadata" xmlns:atom="http://www.w3.org/2005/Atom"/>
+        </Schema>
+    </edmx:DataServices>
+</edmx:Edmx>

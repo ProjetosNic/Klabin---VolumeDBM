@@ -1,0 +1,44 @@
+specVersion: "4.0"
+metadata:
+  name: zpp_ind_florestal.volume_dbm
+type: application
+framework:
+  name: SAPUI5
+  version: 1.120.35
+  libraries:
+    - name: sap.ui.core
+    - name: sap.m
+    - name: sap.ui.layout
+    - name: sap.viz
+    - name: sap.f
+    - name: sap.ui.generic.app
+    - name: sap.ui.table
+    - name: sap.ushell
+    - name: themelib_sap_bluecrystal
+    - name: themelib_sap_horizon
+server:
+  customMiddleware:
+    - name: fiori-tools-proxy
+      afterMiddleware: compression
+      configuration:
+        ignoreCertErrors: false
+        backend:
+          - path: /sap
+            url: S4D
+            client: "150"
+            destination: 10.162.2.112
+          - url: https://vhklbs4dci.sap.klabin.net:44300/
+            client: '150'
+            authenticationType: basic
+            path: /sap/opu/odata/sap/ZC_VOL_DBM_QUERY_CDS/
+    - name: fiori-tools-appreload
+      afterMiddleware: compression
+      configuration:
+        port: 35729
+        path: webapp
+        delay: 300
+    - name: fiori-tools-preview
+      afterMiddleware: fiori-tools-appreload
+      configuration:
+        component: zpp_ind_florestal.volume_dbm
+        ui5Theme: sap_horizon
