@@ -8,7 +8,8 @@ sap.ui.define([
 	"sap/m/Text",
 	"sap/m/ColumnListItem",
 	"sap/m/MessageToast",
-	"sap/ui/core/Item"
+	"sap/m/SelectDialog",
+	"sap/m/StandardListItem"
 ], function (BaseController,
 	Filter,
 	Sorter,
@@ -18,7 +19,8 @@ sap.ui.define([
 	Text,
 	ColumnListItem,
 	MessageToast,
-	Item) {
+	SelectDialog,
+	StandardListItem) {
 	"use strict";
 
 	return BaseController.extend("zpp_ind_florestal.volume_dbm.controller.Detail", {
@@ -43,17 +45,17 @@ sap.ui.define([
 			var aFilters = [new Filter("Data", sap.ui.model.FilterOperator.EQ, sDateStr)];
 
 			// Add other filters if selected
-			var oPatiosCombo = this.getView().byId("idPatiosComboBox");
-			if (oPatiosCombo.getSelectedKey()) {
-				aFilters.push(new Filter("Patios", sap.ui.model.FilterOperator.EQ, oPatiosCombo.getSelectedKey()));
+			var oPatiosInput = this.getView().byId("idPatiosInput");
+			if (oPatiosInput.getValue()) {
+				aFilters.push(new Filter("Patios", sap.ui.model.FilterOperator.EQ, oPatiosInput.getValue()));
 			}
-			var oLinhaCombo = this.getView().byId("idLinhaComboBox");
-			if (oLinhaCombo.getSelectedKey()) {
-				aFilters.push(new Filter({ filters: "LinhaProducao" }, sap.ui.model.FilterOperator.EQ, oLinhaCombo.getSelectedKey()));
+			var oLinhaInput = this.getView().byId("idLinhaInput");
+			if (oLinhaInput.getValue()) {
+				aFilters.push(new Filter({ filters: "LinhaProducao" }, sap.ui.model.FilterOperator.EQ, oLinhaInput.getValue()));
 			}
-			var oTurnosCombo = this.getView().byId("idTurnosComboBox");
-			if (oTurnosCombo.getSelectedKey()) {
-				var sTurno = oTurnosCombo.getSelectedKey();
+			var oTurnosInput = this.getView().byId("idTurnosInput");
+			var sTurno = oTurnosInput.data("key") || "";
+			if (sTurno) {
 				var aHoraValues = [];
 				if (sTurno === "01") {
 					aHoraValues = ["00", "01", "02", "03", "04", "05", "06", "07"];
@@ -67,13 +69,13 @@ sap.ui.define([
 				});
 				aFilters.push(new Filter({ filters: aEqFilters, and: false }));
 			}
-			var oTipoConsumoCombo = this.getView().byId("idTipoConsumoComboBox");
-			if (oTipoConsumoCombo.getSelectedKey()) {
-				aFilters.push(new Filter("TipoConsumo", sap.ui.model.FilterOperator.EQ, oTipoConsumoCombo.getSelectedKey()));
+			var oTipoConsumoInput = this.getView().byId("idTipoConsumoInput");
+			if (oTipoConsumoInput.getValue()) {
+				aFilters.push(new Filter("TipoConsumo", sap.ui.model.FilterOperator.EQ, oTipoConsumoInput.getValue()));
 			}
-			var oFiltroPumaCombo = this.getView().byId("idFiltroPumaComboBox");
-			if (oFiltroPumaCombo.getSelectedKey()) {
-				aFilters.push(new Filter("FiltroPUMA", sap.ui.model.FilterOperator.EQ, oFiltroPumaCombo.getSelectedKey()));
+			var oFiltroPumaInput = this.getView().byId("idFiltroPumaInput");
+			if (oFiltroPumaInput.getValue()) {
+				aFilters.push(new Filter("FiltroPUMA", sap.ui.model.FilterOperator.EQ, oFiltroPumaInput.getValue()));
 			}
 
 			this._bindChartsAndTables(aFilters);
@@ -84,9 +86,8 @@ sap.ui.define([
 				return;
 			}
 			var that = this;
-			// Check if combos already have items
-			var oPatiosCombo = that.getView().byId("idPatiosComboBox");
-			if (oPatiosCombo && oPatiosCombo.getItems().length > 0) {
+			// Check if already populated
+			if (this._filterValues && this._filterValues.patios && this._filterValues.patios.length > 0) {
 				return; // Already populated
 			}
 			oModel.read("/ZC_VOL_DBM_QUERY", {
@@ -105,42 +106,103 @@ sap.ui.define([
 						if (item.TipoConsumo) oTipoConsumo[item.TipoConsumo] = true;
 						if (item.FiltroPUMA) oFiltroPuma[item.FiltroPUMA] = true;
 					});
-					// Set Patios
-					var aPatios = Object.keys(oPatios).sort();
-					if (oPatiosCombo) {
-						aPatios.forEach(function (sValue) {
-							oPatiosCombo.addItem(new Item({ key: sValue, text: sValue }));
-						});
-					}
-					// Set Linha
-					var aLinha = Object.keys(oLinha).sort();
-					var oLinhaCombo = that.getView().byId("idLinhaComboBox");
-					if (oLinhaCombo) {
-						aLinha.forEach(function (sValue) {
-							oLinhaCombo.addItem(new Item({ key: sValue, text: sValue }));
-						});
-					}
-					// Set TipoConsumo
-					var aTipoConsumo = Object.keys(oTipoConsumo).sort();
-					var oTipoConsumoCombo = that.getView().byId("idTipoConsumoComboBox");
-					if (oTipoConsumoCombo) {
-						aTipoConsumo.forEach(function (sValue) {
-							oTipoConsumoCombo.addItem(new Item({ key: sValue, text: sValue }));
-						});
-					}
-					// Set FiltroPuma
-					var aFiltroPuma = Object.keys(oFiltroPuma).sort();
-					var oFiltroPumaCombo = that.getView().byId("idFiltroPumaComboBox");
-					if (oFiltroPumaCombo) {
-						aFiltroPuma.forEach(function (sValue) {
-							oFiltroPumaCombo.addItem(new Item({ key: sValue, text: sValue }));
-						});
-					}
+					that._filterValues = {
+						patios: Object.keys(oPatios).sort(),
+						linha: Object.keys(oLinha).sort(),
+						tipoConsumo: Object.keys(oTipoConsumo).sort(),
+						filtroPuma: Object.keys(oFiltroPuma).sort()
+					};
 				},
 				error: function (oError) {
 					console.error("Erro ao carregar filtros:", oError);
 				}
 			});
+		},
+		_openSelectDialog: function (sTitle, aItems, fnConfirm) {
+			var oDialog = new SelectDialog({
+				title: sTitle,
+				items: {
+					path: "/items",
+					template: new StandardListItem({
+						title: "{text}"
+					})
+				},
+				search: function (oEvent) {
+					var sValue = oEvent.getParameter("value");
+					var oFilter = new Filter("text", sap.ui.model.FilterOperator.Contains, sValue);
+					oEvent.getSource().getBinding("items").filter([oFilter]);
+				},
+				confirm: function (oEvent) {
+					var oItem = oEvent.getParameter("selectedItem");
+					if (oItem) {
+						var oObj = oItem.getBindingContext().getObject();
+						fnConfirm(oObj.text, oObj.key);
+					}
+					oDialog.destroy();
+				},
+				cancel: function () {
+					oDialog.destroy();
+				}
+			});
+			oDialog.setModel(new JSONModel({ items: aItems }));
+			oDialog.open(this.getView());
+		},
+		onValueHelpPatios: function () {
+			this._populateFilterCombos();
+			var aItems = (this._filterValues && this._filterValues.patios || []).map(function (sValue) {
+				return { key: sValue, text: sValue };
+			});
+			this._openSelectDialog("Selecionar Pátios", aItems, function (sText, sKey) {
+				var oInput = this.getView().byId("idPatiosInput");
+				oInput.setValue(sText);
+				oInput.data("key", sKey);
+			}.bind(this));
+		},
+		onValueHelpLinha: function () {
+			this._populateFilterCombos();
+			var aItems = (this._filterValues && this._filterValues.linha || []).map(function (sValue) {
+				return { key: sValue, text: sValue };
+			});
+			this._openSelectDialog("Selecionar Linha de Produção", aItems, function (sText, sKey) {
+				var oInput = this.getView().byId("idLinhaInput");
+				oInput.setValue(sText);
+				oInput.data("key", sKey);
+			}.bind(this));
+		},
+		onValueHelpTurnos: function () {
+			var aItems = [
+				{ key: "", text: "Todos os Turnos" },
+				{ key: "01", text: "Turno 01 (00 ao 07)" },
+				{ key: "02", text: "Turno 02 (08 ao 15)" },
+				{ key: "03", text: "Turno 03 (16 ao 23)" }
+			];
+			this._openSelectDialog("Selecionar Turnos", aItems, function (sText, sKey) {
+				var oInput = this.getView().byId("idTurnosInput");
+				oInput.setValue(sText);
+				oInput.data("key", sKey);
+			}.bind(this));
+		},
+		onValueHelpTipoConsumo: function () {
+			this._populateFilterCombos();
+			var aItems = (this._filterValues && this._filterValues.tipoConsumo || []).map(function (sValue) {
+				return { key: sValue, text: sValue };
+			});
+			this._openSelectDialog("Selecionar Tipo de Consumo", aItems, function (sText, sKey) {
+				var oInput = this.getView().byId("idTipoConsumoInput");
+				oInput.setValue(sText);
+				oInput.data("key", sKey);
+			}.bind(this));
+		},
+		onValueHelpFiltroPuma: function () {
+			this._populateFilterCombos();
+			var aItems = (this._filterValues && this._filterValues.filtroPuma || []).map(function (sValue) {
+				return { key: sValue, text: sValue };
+			});
+			this._openSelectDialog("Selecionar Filtro PUMA", aItems, function (sText, sKey) {
+				var oInput = this.getView().byId("idFiltroPumaInput");
+				oInput.setValue(sText);
+				oInput.data("key", sKey);
+			}.bind(this));
 		},
 		_bindChartsAndTables: function (aFilters) {
 			var oModel = this.getView().getModel();
@@ -214,46 +276,40 @@ sap.ui.define([
 						'type': "Dimension",
 						'values': ["Hora"]
 					}));
-					oPinusChart.setVizProperties({
-						"plotArea": {
-							"colorPalette": ["#2b7d2b"],
-							"dataLabel": {
-								"visible": false
-							}
-						},
-						"valueAxis": {
-							"title": { "visible": false },
-							"label": {
-								"formatString": [["0,00"]]
-							},
-							"scale": {
-								"fixedRange": false,
-								"minValue": 0
-							}
-						},
-						"categoryAxis": {
-							"title": { "visible": false }
-						},
-						"general": {
-							"groupData": false
-						}
-					});
-
-					// Calculate sums and averages
+					// Calculate sums, averages and scale
 					var fSumVolumeTotal = 0;
 					var fSumLic = 0, fSumLsc = 0, fSumMeta = 0, fSumDensidade = 0;
 					var iCount = aItems.length;
+					var fMinVal = null;
+					var fMaxVal = null;
 					aItems.forEach(function (item) {
+						var fLic = parseFloat(item.Lic || 0);
+						var fLsc = parseFloat(item.Lsc || 0);
+						var fMeta = parseFloat(item.Meta || 0);
+						var fDen = parseFloat(item.DensidadeAcumuladaPinus || 0);
 						fSumVolumeTotal += parseFloat(item.VolumeTotal || 0);
-						fSumLic += parseFloat(item.Lic || 0);
-						fSumLsc += parseFloat(item.Lsc || 0);
-						fSumMeta += parseFloat(item.Meta || 0);
-						fSumDensidade += parseFloat(item.DensidadeAcumuladaPinus || 0);
+						fSumLic += fLic;
+						fSumLsc += fLsc;
+						fSumMeta += fMeta;
+						fSumDensidade += fDen;
+						[fLic, fLsc, fMeta, fDen].forEach(function (fVal) {
+							if (!isFinite(fVal)) {
+								return;
+							}
+							if (fMinVal === null || fVal < fMinVal) {
+								fMinVal = fVal;
+							}
+							if (fMaxVal === null || fVal > fMaxVal) {
+								fMaxVal = fVal;
+							}
+						});
 					});
-					var fAvgLic = fSumLic / 24;
-					var fAvgLsc = fSumLsc / 24;
-					var fAvgMeta = fSumMeta / 24;
-					var fAvgDensidade = fSumDensidade / 24;
+					var fAvgLic = iCount > 0 ? fSumLic / iCount : 0;
+					var fAvgLsc = iCount > 0 ? fSumLsc / iCount : 0;
+					var fAvgMeta = iCount > 0 ? fSumMeta / iCount : 0;
+					var fAvgDensidade = iCount > 0 ? fSumDensidade / iCount : 0;
+
+					oPinusChart.setVizProperties(this._getVizProperties(["#2b7d2b"], fAvgLic, fAvgLsc, fAvgMeta, fMinVal, fMaxVal));
 					// Set density value
 				this.getView().byId("idPinusDensityText").setText(fAvgDensidade.toFixed(3));
 					// Add sum row
@@ -357,47 +413,41 @@ sap.ui.define([
 						'type': "Dimension",
 						'values': ["Hora"]
 					}));
-					oEucaChart.setVizProperties({
-						"plotArea": {
-							"colorPalette": ["#2b7d2b"],
-							"dataLabel": {
-								"visible": false
-							}
-						},
-						"valueAxis": {
-							"title": { "visible": false },
-							"label": {
-								"formatString": [["0,00"]]
-							},
-							"scale": {
-								"fixedRange": false,
-								"minValue": 0
-							}
-						},
-						"categoryAxis": {
-							"title": { "visible": false }
-						},
-						"general": {
-							"groupData": false
-						}
-					});
-
-					// Calculate sums and averages
+					// Calculate sums, averages and scale
 					var fSumVolumeTotal = 0;
 					var fSumLic = 0, fSumLsc = 0, fSumMeta = 0, fSumDensidade = 0;
 					var iCount = aItems.length;
+					var fMinVal = null;
+					var fMaxVal = null;
 					aItems.forEach(function (item) {
+						var fLic = parseFloat(item.Lic || 0);
+						var fLsc = parseFloat(item.Lsc || 0);
+						var fMeta = parseFloat(item.Meta || 0);
+						var fDen = parseFloat(item.DensidadeAcumuladaEucalipto || 0);
 						fSumVolumeTotal += parseFloat(item.VolumeTotal || 0);
-						fSumLic += parseFloat(item.Lic || 0);
-						fSumLsc += parseFloat(item.Lsc || 0);
-						fSumMeta += parseFloat(item.Meta || 0);
-						fSumDensidade += parseFloat(item.DensidadeAcumuladaEucalipto || 0);
+						fSumLic += fLic;
+						fSumLsc += fLsc;
+						fSumMeta += fMeta;
+						fSumDensidade += fDen;
+						[fLic, fLsc, fMeta, fDen].forEach(function (fVal) {
+							if (!isFinite(fVal)) {
+								return;
+							}
+							if (fMinVal === null || fVal < fMinVal) {
+								fMinVal = fVal;
+							}
+							if (fMaxVal === null || fVal > fMaxVal) {
+								fMaxVal = fVal;
+							}
+						});
 					});
 					// ========== CORREÇÃO: MÉDIA REAL ==========
 					var fAvgLic = iCount > 0 ? fSumLic / iCount : 0;
 					var fAvgLsc = iCount > 0 ? fSumLsc / iCount : 0;
 					var fAvgMeta = iCount > 0 ? fSumMeta / iCount : 0;
 					var fAvgDensidade = iCount > 0 ? fSumDensidade / iCount : 0;
+
+					oEucaChart.setVizProperties(this._getVizProperties(["#2b7d2b"], fAvgLic, fAvgLsc, fAvgMeta, fMinVal, fMaxVal));
 					// Set density value
 				this.getView().byId("idEucaDensityText").setText(fAvgDensidade.toFixed(3));
 					// Add sum row
@@ -437,6 +487,78 @@ sap.ui.define([
 		},
 		onRouteMatched: function (oEvent) {
 			this._populateFilterCombos();
+		},
+		_buildReferenceLines: function (fLic, fLsc, fMeta) {
+			var aLines = [];
+			if (isFinite(fLic)) {
+				aLines.push({
+					value: fLic,
+					label: { text: "LIC" },
+					color: "#d32f2f"
+				});
+			}
+			if (isFinite(fLsc)) {
+				aLines.push({
+					value: fLsc,
+					label: { text: "LSC" },
+					color: "#f9a825"
+				});
+			}
+			if (isFinite(fMeta)) {
+				aLines.push({
+					value: fMeta,
+					label: { text: "Meta" },
+					color: "#1976d2"
+				});
+			}
+			return aLines;
+		},
+		_getVizProperties: function (aColorPalette, fLic, fLsc, fMeta, fMinVal, fMaxVal) {
+			var aLines = this._buildReferenceLines(fLic, fLsc, fMeta);
+			var oPlotArea = {
+				"colorPalette": aColorPalette,
+				"dataLabel": {
+					"visible": false
+				}
+			};
+			if (aLines.length > 0) {
+				oPlotArea.referenceLine = {
+					"line": {
+						"valueAxis": aLines
+					}
+				};
+			}
+			var oScale = {
+				"fixedRange": false,
+				"minValue": 0
+			};
+			if (isFinite(fMinVal) && isFinite(fMaxVal)) {
+				var fPadding = (fMaxVal - fMinVal) * 0.1;
+				if (!isFinite(fPadding) || fPadding <= 0) {
+					fPadding = Math.abs(fMaxVal) * 0.1;
+				}
+				oScale = {
+					"fixedRange": true,
+					"minValue": fMinVal - fPadding,
+					"maxValue": fMaxVal + fPadding
+				};
+			}
+			return {
+				"plotArea": oPlotArea,
+				"valueAxis": {
+					"title": { "visible": false },
+					"label": {
+						"formatString": [["0,00"]]
+					},
+					"scale": oScale
+				},
+				"categoryAxis": {
+					"title": { "visible": false }
+				},
+				"general": {
+					"groupData": false
+				}
+			};
 		}
 	});
 });

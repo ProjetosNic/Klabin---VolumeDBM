@@ -60,6 +60,13 @@
   },
   "sap.ui5": {
     "flexEnabled": false,
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
     "rootView": {
       "viewName": "zpp_ind_florestal.volume_dbm.view.App",
       "type": "XML",
