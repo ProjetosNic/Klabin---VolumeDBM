@@ -24,15 +24,30 @@ sap.ui.define([
 	"use strict";
 
 	return BaseController.extend("zpp_ind_florestal.volume_dbm.controller.Detail", {
-		onInit: function () {
-			// Set default date to 20/12/2024
-			var oDatePicker = this.getView().byId("idDatePicker");
-			var dDefaultDate = new Date(2024, 11, 20); // month is 0-indexed, so 11 = December
-			oDatePicker.setDateValue(dDefaultDate);
-		},
-		onSearch: function (oEvent) {
+		   onInit: function () {
+			   // Set default date to 20/12/2024
+			   var oDatePicker = this.getView().byId("idDatePicker");
+			   // Esconde gráficos e tabelas inicialmente
+			   this._setContentVisible(false);
+		   },
+			   /**
+				* Exibe ou esconde gráficos e tabelas
+				* @param {boolean} bVisible
+				*/
+			   _setContentVisible: function(bVisible) {
+				   var oView = this.getView();
+				   ["idPinusVizFrame", "idPinusTable", "idEucaVizFrame", "idEucaTable", "idPinusDensityText", "idEucaDensityText"].forEach(function(sId) {
+					   var oCtrl = oView.byId(sId);
+					   if (oCtrl) {
+						   oCtrl.setVisible(bVisible);
+					   }
+				   });
+			   },
+		onBuscarButtonPress: function (oEvent) {
 			// Populate filter combos on first search
-			this._populateFilterCombos();
+			   this._populateFilterCombos();
+			   // Exibe gráficos e tabelas ao buscar
+			   this._setContentVisible(true);
 
 			var oDataPicker = this.getView().byId("idDatePicker");
 			var sDate = oDataPicker.getDateValue();
@@ -79,6 +94,23 @@ sap.ui.define([
 			}
 
 			this._bindChartsAndTables(aFilters);
+		},
+
+		// Handlers delegando para os métodos antigos (retrocompatibilidade)
+		onInputPatiosValueHelpRequest: function(oEvent) {
+			if (this.onValueHelpPatios) { this.onValueHelpPatios(oEvent); }
+		},
+		onInputLinhaValueHelpRequest: function(oEvent) {
+			if (this.onValueHelpLinha) { this.onValueHelpLinha(oEvent); }
+		},
+		onInputTurnosValueHelpRequest: function(oEvent) {
+			if (this.onValueHelpTurnos) { this.onValueHelpTurnos(oEvent); }
+		},
+		onInputTipoConsumoValueHelpRequest: function(oEvent) {
+			if (this.onValueHelpTipoConsumo) { this.onValueHelpTipoConsumo(oEvent); }
+		},
+		onInputFiltroPumaValueHelpRequest: function(oEvent) {
+			if (this.onValueHelpFiltroPuma) { this.onValueHelpFiltroPuma(oEvent); }
 		},
 		_populateFilterCombos: function () {
 			var oModel = this.getView().getModel();
@@ -145,7 +177,7 @@ sap.ui.define([
 				}
 			});
 			oDialog.setModel(new JSONModel({ items: aItems }));
-			oDialog.open(this.getView());
+			oDialog.open();
 		},
 		onValueHelpPatios: function () {
 			this._populateFilterCombos();
@@ -228,7 +260,7 @@ sap.ui.define([
 								Lic: 0,
 								Lsc: 0,
 								Meta: 0,
-								DensidadeAcumuladaPinus: 0,
+								DensidadePonderada: 0,
 								VolumeTotal: 0,
 								count: 0
 							};
@@ -236,11 +268,19 @@ sap.ui.define([
 						oHoraMap[sHora].Lic += parseFloat(item.Lic || 0);
 						oHoraMap[sHora].Lsc += parseFloat(item.Lsc || 0);
 						oHoraMap[sHora].Meta += parseFloat(item.Meta || 0);
-						oHoraMap[sHora].DensidadeAcumuladaPinus += parseFloat(item.DensidadeAcumuladaPinus || 0);
+						oHoraMap[sHora].DensidadePonderada += parseFloat(item.DensidadePonderada || 0);
 						oHoraMap[sHora].VolumeTotal += parseFloat(item.VolumeTotal || 0);
 						oHoraMap[sHora].count += 1;
 					});
-					// Convert map to array - calculate averages for Lic, Lsc, Meta
+					// Calcular densidade ponderada geral: Sum(DensidadePonderada) / Sum(VolumeTotal)
+					var fTotalPonderadaPinus = 0, fTotalVolumePinus = 0;
+					Object.keys(oHoraMap).forEach(function (sHora) {
+						fTotalPonderadaPinus += oHoraMap[sHora].DensidadePonderada;
+						fTotalVolumePinus += oHoraMap[sHora].VolumeTotal;
+					});
+					var fOverallDensidadePinus = fTotalVolumePinus > 0 ? fTotalPonderadaPinus / fTotalVolumePinus : 0;
+
+					// Convert map to array - densidade ponderada por hora: Sum(DensidadePonderada) / Sum(VolumeTotal)
 					aItems = Object.keys(oHoraMap).map(function (sHora) {
 						var oItem = oHoraMap[sHora];
 						return {
@@ -248,12 +288,13 @@ sap.ui.define([
 							Lic: (oItem.Lic / oItem.count).toFixed(3),
 							Lsc: (oItem.Lsc / oItem.count).toFixed(3),
 							Meta: (oItem.Meta / oItem.count).toFixed(3),
-							DensidadeAcumuladaPinus: oItem.DensidadeAcumuladaPinus.toFixed(3),
+							DensidadeAcumuladaPinus: (oItem.VolumeTotal > 0 ? oItem.DensidadePonderada / oItem.VolumeTotal : 0).toFixed(3),
 							VolumeTotal: oItem.VolumeTotal.toFixed(3)
 						};
 					}).sort(function (a, b) { return parseInt(a.Hora) - parseInt(b.Hora); });
 
-					// Use same data for Pinus Chart
+					// === Montagem do gráfico Pinus (VizFrame) ===
+					// Usa o mesmo dataset já agregado por hora
 					var oPinusChartModel = new JSONModel({ results: aItems });
 					oPinusChart.setLegendVisible(false);
 					oPinusChart.setModel(oPinusChartModel);
@@ -278,7 +319,7 @@ sap.ui.define([
 					}));
 					// Calculate sums, averages and scale
 					var fSumVolumeTotal = 0;
-					var fSumLic = 0, fSumLsc = 0, fSumMeta = 0, fSumDensidade = 0;
+					var fSumLic = 0, fSumLsc = 0, fSumMeta = 0;
 					var iCount = aItems.length;
 					var fMinVal = null;
 					var fMaxVal = null;
@@ -291,7 +332,6 @@ sap.ui.define([
 						fSumLic += fLic;
 						fSumLsc += fLsc;
 						fSumMeta += fMeta;
-						fSumDensidade += fDen;
 						[fLic, fLsc, fMeta, fDen].forEach(function (fVal) {
 							if (!isFinite(fVal)) {
 								return;
@@ -307,18 +347,17 @@ sap.ui.define([
 					var fAvgLic = iCount > 0 ? fSumLic / iCount : 0;
 					var fAvgLsc = iCount > 0 ? fSumLsc / iCount : 0;
 					var fAvgMeta = iCount > 0 ? fSumMeta / iCount : 0;
-					var fAvgDensidade = iCount > 0 ? fSumDensidade / iCount : 0;
 
 					oPinusChart.setVizProperties(this._getVizProperties(["#2b7d2b"], fAvgLic, fAvgLsc, fAvgMeta, fMinVal, fMaxVal));
-					// Set density value
-				this.getView().byId("idPinusDensityText").setText(fAvgDensidade.toFixed(3));
+					// Set density value (média ponderada = Sum DensidadePonderada / Sum VolumeTotal)
+				this.getView().byId("idPinusDensityText").setText(fOverallDensidadePinus.toFixed(3));
 					// Add sum row
 					aItems.push({
 						Hora: "Total",
 						Lic: fAvgLic.toFixed(3),
 						Lsc: fAvgLsc.toFixed(3),
 						Meta: fAvgMeta.toFixed(3),
-						DensidadeAcumuladaPinus: fAvgDensidade.toFixed(3),
+						DensidadeAcumuladaPinus: fOverallDensidadePinus.toFixed(3),
 						VolumeTotal: fSumVolumeTotal.toFixed(3)
 					});
 					// Set items
@@ -365,7 +404,7 @@ sap.ui.define([
 								Lic: 0,
 								Lsc: 0,
 								Meta: 0,
-								DensidadeAcumuladaEucalipto: 0,
+								DensidadePonderada: 0,
 								VolumeTotal: 0,
 								count: 0
 							};
@@ -373,11 +412,19 @@ sap.ui.define([
 						oHoraMap[sHora].Lic += parseFloat(item.Lic || 0);
 						oHoraMap[sHora].Lsc += parseFloat(item.Lsc || 0);
 						oHoraMap[sHora].Meta += parseFloat(item.Meta || 0);
-						oHoraMap[sHora].DensidadeAcumuladaEucalipto += parseFloat(item.DensidadeAcumuladaEucalipto || 0);
+						oHoraMap[sHora].DensidadePonderada += parseFloat(item.DensidadePonderada || 0);
 						oHoraMap[sHora].VolumeTotal += parseFloat(item.VolumeTotal || 0);
 						oHoraMap[sHora].count += 1;
 					});
-					// Convert map to array - calculate averages for Lic, Lsc, Meta
+					// Calcular densidade ponderada geral: Sum(DensidadePonderada) / Sum(VolumeTotal)
+					var fTotalPonderadaEuca = 0, fTotalVolumeEuca = 0;
+					Object.keys(oHoraMap).forEach(function (sHora) {
+						fTotalPonderadaEuca += oHoraMap[sHora].DensidadePonderada;
+						fTotalVolumeEuca += oHoraMap[sHora].VolumeTotal;
+					});
+					var fOverallDensidadeEuca = fTotalVolumeEuca > 0 ? fTotalPonderadaEuca / fTotalVolumeEuca : 0;
+
+					// Convert map to array - densidade ponderada por hora: Sum(DensidadePonderada) / Sum(VolumeTotal)
 					aItems = Object.keys(oHoraMap).map(function (sHora) {
 						var oItem = oHoraMap[sHora];
 						return {
@@ -385,12 +432,13 @@ sap.ui.define([
 							Lic: (oItem.Lic / oItem.count).toFixed(3),
 							Lsc: (oItem.Lsc / oItem.count).toFixed(3),
 							Meta: (oItem.Meta / oItem.count).toFixed(3),
-							DensidadeAcumuladaEucalipto: oItem.DensidadeAcumuladaEucalipto.toFixed(3),
+							DensidadeAcumuladaEucalipto: (oItem.VolumeTotal > 0 ? oItem.DensidadePonderada / oItem.VolumeTotal : 0).toFixed(3),
 							VolumeTotal: oItem.VolumeTotal.toFixed(3)
 						};
 					}).sort(function (a, b) { return parseInt(a.Hora) - parseInt(b.Hora); });
 
-					// Use same data for Euca Chart
+					// === Montagem do gráfico Eucalipto (VizFrame) ===
+					// Usa o mesmo dataset já agregado por hora
 					var oEucaChartModel = new JSONModel({ results: aItems });
 					oEucaChart.setModel(oEucaChartModel);
 					oEucaChart.setLegendVisible(false);
@@ -415,7 +463,7 @@ sap.ui.define([
 					}));
 					// Calculate sums, averages and scale
 					var fSumVolumeTotal = 0;
-					var fSumLic = 0, fSumLsc = 0, fSumMeta = 0, fSumDensidade = 0;
+					var fSumLic = 0, fSumLsc = 0, fSumMeta = 0;
 					var iCount = aItems.length;
 					var fMinVal = null;
 					var fMaxVal = null;
@@ -428,7 +476,6 @@ sap.ui.define([
 						fSumLic += fLic;
 						fSumLsc += fLsc;
 						fSumMeta += fMeta;
-						fSumDensidade += fDen;
 						[fLic, fLsc, fMeta, fDen].forEach(function (fVal) {
 							if (!isFinite(fVal)) {
 								return;
@@ -441,22 +488,20 @@ sap.ui.define([
 							}
 						});
 					});
-					// ========== CORREÇÃO: MÉDIA REAL ==========
 					var fAvgLic = iCount > 0 ? fSumLic / iCount : 0;
 					var fAvgLsc = iCount > 0 ? fSumLsc / iCount : 0;
 					var fAvgMeta = iCount > 0 ? fSumMeta / iCount : 0;
-					var fAvgDensidade = iCount > 0 ? fSumDensidade / iCount : 0;
 
 					oEucaChart.setVizProperties(this._getVizProperties(["#2b7d2b"], fAvgLic, fAvgLsc, fAvgMeta, fMinVal, fMaxVal));
-					// Set density value
-				this.getView().byId("idEucaDensityText").setText(fAvgDensidade.toFixed(3));
+					// Set density value (média ponderada = Sum DensidadePonderada / Sum VolumeTotal)
+				this.getView().byId("idEucaDensityText").setText(fOverallDensidadeEuca.toFixed(3));
 					// Add sum row
 					aItems.push({
 						Hora: "Total",
 						Lic: fAvgLic.toFixed(3),
 						Lsc: fAvgLsc.toFixed(3),
 						Meta: fAvgMeta.toFixed(3),
-						DensidadeAcumuladaEucalipto: fAvgDensidade.toFixed(3),
+						DensidadeAcumuladaEucalipto: fOverallDensidadeEuca.toFixed(3),
 						VolumeTotal: fSumVolumeTotal.toFixed(3)
 					});
 					// Set items
@@ -518,7 +563,7 @@ sap.ui.define([
 			var oPlotArea = {
 				"colorPalette": aColorPalette,
 				"dataLabel": {
-					"visible": false
+					"visible": true
 				}
 			};
 			if (aLines.length > 0) {

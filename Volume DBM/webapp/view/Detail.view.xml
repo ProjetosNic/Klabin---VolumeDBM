@@ -1,122 +1,103 @@
-	<mvc:View controllerName="zpp_ind_florestal.volume_dbm.controller.Detail"
-		xmlns:mvc="sap.ui.core.mvc"
-		xmlns:core="sap.ui.core"
-		xmlns="sap.m"
-		xmlns:viz="sap.viz.ui5.controls">
-		<FlexBox direction="Column" fitContainer="true">
-			<items>
-				<VBox class="sapUiSmallMargin">
-					<FlexBox direction="Row" alignItems="End" class="sapUiSmallMarginBottom">
-						<items>
-							<VBox class="sapUiSmallMarginEnd">
-								<Label text="Data"/>
-								<DatePicker id="idDatePicker" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
-							</VBox>
-							<VBox class="sapUiSmallMarginEnd">
-								<Label text="Pátios"/>
-								<Input id="idPatiosInput" placeholder="Selecionar Pátios" showValueHelp="true" valueHelpOnly="true" valueHelpRequest="onValueHelpPatios"/>
-							</VBox>
-							<VBox class="sapUiSmallMarginEnd">
-								<Label text="Linha de Produção"/>
-								<Input id="idLinhaInput" placeholder="Selecionar Linha de Produção" showValueHelp="true" valueHelpOnly="true" valueHelpRequest="onValueHelpLinha"/>
-							</VBox>
-							<VBox class="sapUiSmallMarginEnd">
-								<Label text="Turnos"/>
-								<Input id="idTurnosInput" placeholder="Selecionar Turnos" showValueHelp="true" valueHelpOnly="true" valueHelpRequest="onValueHelpTurnos"/>
-							</VBox>
-							<VBox class="sapUiSmallMarginEnd">
-								<Label text="Tipo de Consumo"/>
-								<Input id="idTipoConsumoInput" placeholder="Selecionar Tipo de Consumo" showValueHelp="true" valueHelpOnly="true" valueHelpRequest="onValueHelpTipoConsumo"/>
-							</VBox>
-							<VBox class="sapUiSmallMarginEnd">
-								<Label text="Filtro PUMA"/>
-								<Input id="idFiltroPumaInput" placeholder="Selecionar Filtro PUMA" showValueHelp="true" valueHelpOnly="true" valueHelpRequest="onValueHelpFiltroPuma"/>
-							</VBox>
-							<Button text="Buscar" press="onSearch" type="Emphasized"/>
-						</items>
-					</FlexBox>
-				</VBox>
-				<FlexBox direction="Row" fitContainer="true">
-					<items>
-						<Panel headerText="Pinus">
-							<content>
-								<VBox class="sapUiSmallMargin kpiBlock">
-									<Title text="Densidade Acumulada - Pinus" level="H4" textAlign="Center"/>
-									<Text id="idPinusDensityText" text="0.000" textAlign="Center" class="densityValue"/>
-								</VBox>
-								<viz:VizFrame id="idPinusVizFrame" vizType="line" width="100%" height="400px" vizProperties='{
-			"title": {
-				"visible": true,
-				"text": "Densidade Ponderada - Pinus"
-			}
-		}'></viz:VizFrame>
-								<ScrollContainer height="200px" vertical="true">
-									<Table id="idPinusTable" sticky="ColumnHeaders">
-										<columns>
-											<Column>
-												<Text text="Hora"/>
-											</Column>
-											<Column>
-												<Text text="LIC"/>
-											</Column>
-											<Column>
-												<Text text="LSC"/>
-											</Column>
-											<Column>
-												<Text text="Meta"/>
-											</Column>
-											<Column>
-												<Text text="Densidade Ponderada"/>
-											</Column>
-											<Column>
-												<Text text="Volume Total"/>
-											</Column>
-										</columns>
-									</Table>
-								</ScrollContainer>
-							</content>
-						</Panel>
-						<Panel headerText="Eucalipto">
-							<content>
-								<VBox class="sapUiSmallMargin kpiBlock">
-									<Title text="Densidade Acumulada - Eucalipto" level="H4" textAlign="Center"/>
-									<Text id="idEucaDensityText" text="0.000" textAlign="Center" class="densityValue"/>
-								</VBox>
-									<viz:VizFrame id="idEucaVizFrame" vizType="line" width="100%" height="400px" vizProperties='{
-			"title": {
-				"visible": true,
-				"text": "Densidade Ponderada - Eucalipto"
-			}
-		}'></viz:VizFrame>
-								<ScrollContainer height="200px" vertical="true">
-									<Table id="idEucaTable" sticky="ColumnHeaders">
-										<columns>
-											<Column>
-												<Text text="Hora"/>
-											</Column>
-											<Column>
-												<Text text="LIC"/>
-											</Column>
-											<Column>
-												<Text text="LSC"/>
-											</Column>
-											<Column>
-												<Text text="Meta"/>
-											</Column>
-											<Column>
-												<Text text="Densidade Ponderada"/>
-											</Column>
-											<Column>
-												<Text text="Volume Total"/>
-											</Column>
-										</columns>
-									</Table>
-								</ScrollContainer>
-							</content>
-						</Panel>
-					</items>
-				</FlexBox>
-			</items>
-		</FlexBox>
-	</mvc:View>
+<mvc:View controllerName="zpp_ind_florestal.volume_dbm.controller.Detail"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns="sap.m"
+	xmlns:l="sap.ui.layout"
+	xmlns:viz="sap.viz.ui5.controls">
+	<FlexBox direction="Column" fitContainer="true">
+		<items>
+			<!-- Filtros -->
+			<!-- Filtros -->
+<VBox class="sapUiSmallMargin">
+	<FlexBox direction="Row" alignItems="End" class="sapUiSmallMarginBottom" justifyContent="Start">
+		<items>
+			<VBox class="sapUiSmallMarginEnd" width="14%">
+				<Label text="Data"/>
+				<DatePicker id="idDatePicker" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy" width="100%"/>
+			</VBox>
+			<VBox class="sapUiSmallMarginEnd" width="14%">
+				<Label text="Pátios"/>
+				   <Input id="idPatiosInput" placeholder="Pátios" showValueHelp="true" valueHelpRequest="onInputPatiosValueHelpRequest" width="100%"/>
+			</VBox>
+			<VBox class="sapUiSmallMarginEnd" width="14%">
+				<Label text="Linha de Produção"/>
+				   <Input id="idLinhaInput" placeholder="Linha" showValueHelp="true" valueHelpRequest="onInputLinhaValueHelpRequest" width="100%"/>
+			</VBox>
+			<VBox class="sapUiSmallMarginEnd" width="14%">
+				<Label text="Turnos"/>
+				   <Input id="idTurnosInput" placeholder="Turnos" showValueHelp="true" valueHelpRequest="onInputTurnosValueHelpRequest" width="100%"/>
+			</VBox>
+			<VBox class="sapUiSmallMarginEnd" width="14%">
+				<Label text="Tipo de Consumo"/>
+				   <Input id="idTipoConsumoInput" placeholder="Tipo Consumo" showValueHelp="true" valueHelpRequest="onInputTipoConsumoValueHelpRequest" width="100%"/>
+			</VBox>
+			<VBox class="sapUiSmallMarginEnd" width="14%">
+				<Label text="Filtro PUMA"/>
+				   <Input id="idFiltroPumaInput" placeholder="Filtro PUMA" showValueHelp="true" valueHelpRequest="onInputFiltroPumaValueHelpRequest" width="100%"/>
+			</VBox>
+			   <Button text="Buscar" press="onBuscarButtonPress" type="Emphasized" class="sapUiSmallMarginTop"/>
+		</items>
+	</FlexBox>
+</VBox>
 
+			   <!-- Gráficos e Tabelas usando Grid responsivo -->
+			   <l:Grid defaultSpan="L6 M6 S12" class="sapUiSmallMargin">
+				   <l:content>
+					   <!-- PINUS -->
+					   <VBox width="100%">
+						   <Panel headerText="Pinus">
+							   <content>
+								   <VBox class="sapUiSmallMargin kpiBlock">
+									   <Title text="Densidade Acumulada - Pinus" level="H4" textAlign="Center"/>
+									   <Text id="idPinusDensityText" text="0.000" textAlign="Center" class="densityValue" visible="false"/>
+								   </VBox>
+								   <viz:VizFrame id="idPinusVizFrame" vizType="line" width="100%" height="35vh" vizProperties='{
+									   "title": { "visible": true, "text": "Densidade Ponderada - Pinus" }
+								   }' visible="false"/>
+								   <ScrollContainer height="30vh" vertical="true">
+									   <Table id="idPinusTable" sticky="ColumnHeaders" visible="false">
+										   <columns>
+											   <Column><Text text="Hora"/></Column>
+											   <Column><Text text="LIC"/></Column>
+											   <Column><Text text="LSC"/></Column>
+											   <Column><Text text="Meta"/></Column>
+											   <Column><Text text="Densidade Ponderada"/></Column>
+											   <Column><Text text="Volume Total"/></Column>
+										   </columns>
+									   </Table>
+								   </ScrollContainer>
+							   </content>
+						   </Panel>
+					   </VBox>
+
+					   <!-- EUCALIPTO -->
+					   <VBox width="100%">
+						   <Panel headerText="Eucalipto">
+							   <content>
+								   <VBox class="sapUiSmallMargin kpiBlock">
+									   <Title text="Densidade Acumulada - Eucalipto" level="H4" textAlign="Center"/>
+									   <Text id="idEucaDensityText" text="0.000" textAlign="Center" class="densityValue" visible="false"/>
+								   </VBox>
+								   <viz:VizFrame id="idEucaVizFrame" vizType="line" width="100%" height="35vh" vizProperties='{
+									   "title": { "visible": true, "text": "Densidade Ponderada - Eucalipto" }
+								   }' visible="false"/>
+								   <ScrollContainer height="30vh" vertical="true">
+									   <Table id="idEucaTable" sticky="ColumnHeaders" visible="false">
+										   <columns>
+											   <Column><Text text="Hora"/></Column>
+											   <Column><Text text="LIC"/></Column>
+											   <Column><Text text="LSC"/></Column>
+											   <Column><Text text="Meta"/></Column>
+											   <Column><Text text="Densidade Ponderada"/></Column>
+											   <Column><Text text="Volume Total"/></Column>
+										   </columns>
+									   </Table>
+								   </ScrollContainer>
+							   </content>
+						   </Panel>
+					   </VBox>
+				   </l:content>
+			   </l:Grid>
+		</items>
+	</FlexBox>
+</mvc:View>
